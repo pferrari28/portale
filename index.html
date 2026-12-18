@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portale applicazioni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--font:"Barlow","Segoe UI",-apple-system,Roboto,Helvetica,Arial,sans-serif;}
+*{box-sizing:border-box;}
+[hidden]{display:none !important;}
+body{margin:0;font-family:var(--font);min-height:100vh;}
+button,input{font:inherit;}
+svg{display:block}
+.view{min-height:100vh;}
+/* ---------- struttura comune ---------- */
+#login{display:flex;align-items:center;justify-content:center;padding:20px;}
+.login-wrap{display:flex;width:100%;max-width:880px;}
+.brand{flex:1;display:none;}
+.card{width:100%;max-width:380px;margin:0 auto;}
+.card h1{margin:0 0 4px;font-size:1.5rem;}
+.card .sub{margin:0 0 16px;}
+.users{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.users .ulab{grid-column:1/-1;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#566574;margin-top:4px;}
+.users .full{grid-column:1/-1;}
+.users button{cursor:pointer;padding:13px 6px;border:1px solid;border-radius:8px;font-weight:600;}
+.pw{position:relative;margin-bottom:6px;}
+.pw input{width:100%;padding:11px 42px 11px 12px;border:1px solid;border-radius:8px;}
+.pw .eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;padding:6px 8px;}
+.err{min-height:1.3em;font-size:.9rem;font-weight:600;margin:2px 0 8px;}
+.go{width:100%;padding:12px;border:0;border-radius:8px;font-weight:700;cursor:pointer;}
+#home{display:none;}
+#home.on{display:block;}
+.top{display:flex;align-items:center;gap:12px;padding:14px 24px;}
+.top .t{font-weight:700;font-size:1.2rem;}
+.top .sp{flex:1;}
+.top .who{font-size:.9rem;}
+.top button{cursor:pointer;border:1px solid;border-radius:8px;padding:6px 12px;background:none;}
+.body{max-width:980px;margin:0 auto;padding:10px 24px 70px;}
+.body h2{margin:6px 0 4px;font-size:1.7rem;}
+.body .lead{margin:0 0 22px;}
+.sede{margin:0 0 30px;}
+.sede h3{margin:0 0 10px;font-size:.9rem;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;}
+a.app,div.app{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;padding:16px 16px 14px;border:1px solid;border-radius:12px;position:relative;}
+a.app{cursor:pointer;}
+.app .ic{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;}
+.app b{font-size:1.1rem;}
+.app span.d{font-size:.88rem;line-height:1.35;}
+.app .tag{position:absolute;top:12px;right:12px;font-size:.7rem;font-weight:700;padding:3px 8px;border-radius:99px;}
+.app.off{opacity:.62;cursor:default;}
+
+/* ============ STILE 1 · CLASSICA (quella già in uso) ============ */
+body.s1{background:#1C2630;color:#17212B;}
+.s1 #login{background:#1C2630;}
+.s1 .card{background:#fff;border-radius:10px;padding:30px 32px;}
+.s1 .card .sub{color:#566574;}
+.s1 .users button{background:#fff;border-color:#D8DEE4;color:#17212B;}
+.s1 .users button.on{background:#E3B23C;border-color:#E3B23C;color:#1C2630;}
+.s1 .pw input{border-color:#D8DEE4;}
+.s1 .pw .eye{color:#566574;}
+.s1 .err{color:#B3261E;}
+.s1 .go{background:#1C2630;color:#fff;}
+.s1 .go:hover{background:#2F3F50;}
+.s1 #home{background:#EEF1F4;}
+.s1 .top{background:#1C2630;color:#fff;}
+.s1 .top button{border-color:#4A5A69;color:#DCE3EA;}
+.s1 .body .lead,.s1 .sede h3{color:#566574;}
+.s1 a.app,.s1 div.app{background:#fff;border-color:#D8DEE4;}
+.s1 a.app:hover{border-color:#E3B23C;box-shadow:0 0 0 2px #E3B23C55;}
+.s1 .app .ic{background:#1C2630;color:#E3B23C;}
+.s1 .app span.d{color:#566574;}
+.s1 .app .tag{background:#FFF1C2;color:#8A5A00;}
+
+@media(max-width:600px){.top{padding:12px 14px}.body{padding:8px 14px 80px}}
+</style>
+</head>
+<body class="s1">
+<script src="vendor/supabase.js"></script>
+<script>window.supabase||document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>')</script>
+
+<!-- ======================= ACCESSO ======================= -->
+<div id="login" class="view">
+  <div class="login-wrap">
+    <div class="brand"><b>Portale<br>applicazioni</b><small>Pegognaga · Cerea</small></div>
+    <form class="card" id="login-form" autocomplete="on">
+      <h1>Accesso</h1>
+      <p class="sub">Scegli l'utente e inserisci la password</p>
+      <div class="users" id="users"></div>
+      <div class="pw"><input type="password" id="pw" placeholder="Password" autocomplete="current-password"><button type="button" class="eye" id="eye" tabindex="-1" aria-label="Mostra la password">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+      <div class="err" id="err"></div>
+      <button class="go" type="submit">Entra</button>
+    </form>
+  </div>
+</div>
+
+<!-- ======================= SCELTA PAGINA ======================= -->
+<div id="home" class="view">
+  <div class="top"><span class="t">Portale</span><span class="sp"></span><span class="who" id="who"></span><button id="esci" type="button">Esci</button></div>
+  <div class="body">
+    <h2>Dove vuoi andare?</h2>
+    <p class="lead">Scegli la pagina da aprire.</p>
+    <div id="sedi"></div>
+  </div>
+</div>
+
+
+<script>
+'use strict';
+// ====== CONFIGURAZIONE ======
+const SUPABASE_URL = 'https://jeyaymdllslsssqnovdj.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_T3tpl8qpQuMrXoWMj1L1yg_6O-1vJgJ';
+const FORZA_DEMO = false;          // true = anteprima: nessun accesso reale, password qualsiasi
+const BASE = 'https://pferrari28.github.io/';
+// utenti (stessi account del Registro lotti)
+const UTENTI = {
+  admin:        { nome: 'Paolo',        email: 'admin@lotti.local', g: '' },
+  stagionatura: { nome: 'Stagionatura', email: 'stagionatura@lotti.local', g: 'Pegognaga' },
+  spedizioni:   { nome: 'Spedizioni',   email: 'spedizioni@lotti.local', g: 'Pegognaga' },
+  qualita:      { nome: 'Qualità',      email: 'qualita@lotti.local', g: 'Pegognaga' },
+};
+// pagine per stabilimento; "utenti" = chi la vede (admin vede sempre tutto)
+const SEDI = [
+  { id: 'peg', nome: 'Pegognaga', pagine: [
+    { n: 'Registro lotti',   d: 'Carico merce, consegne frazionate, registro e archivio lotti.', url: 'registrolotti/', ic: 'reg', utenti: ['stagionatura', 'spedizioni', 'qualita'] },
+    { n: 'Dati produttivi',  d: 'Porzionato: lavaggi, lavorazioni, polpa, AS400, scheda consorzio. Parmigiano e Grana Padano.', url: 'dati-produttivi/', ic: 'dati', utenti: [] },
+    { n: 'Lavorazioni',      d: 'Grattugiato, scaglie, cubetti, scrostatura, spiattatura: giornaliero e riepilogo.', url: 'lavorazioni/', ic: 'lav', utenti: [] },
+  ]},
+  { id: 'cer', nome: 'Cerea', pagine: [
+    { n: 'Dati produttivi',  d: 'Porzionato: solo Grana Padano.', url: 'dati-produttivi-cerea/', ic: 'dati', utenti: [], tag: 'Base' },
+    { n: 'Lavorazioni',      d: 'Grattugiato e scaglie: solo Padano, Retinato e Gran Bon.', url: 'lavorazioni-cerea/', ic: 'lav', utenti: [], tag: 'Base' },
+    { n: 'Registro lotti',   d: 'Carico merce, consegne frazionate, registro e archivio lotti di Cerea.', url: 'registrolotti-cerea/', ic: 'reg', utenti: [], tag: 'Base' },
+  ]},
+];
+const ICONE = {
+  reg:  '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg>',
+  dati: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+  lav:  '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l9-12 9 12z"/><circle cx="12" cy="14" r="1"/><circle cx="8" cy="16" r=".6"/><circle cx="16" cy="16" r=".6"/></svg>',
+};
+// ============================
+const DEMO = FORZA_DEMO || !window.supabase || /[?&]demo\b/.test(location.search);
+const sb = DEMO ? null : window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let UT = '';      // utente scelto nel login
+
+document.body.className = 's1';
+
+$('users').innerHTML = ['', 'Pegognaga'].map(g => (g ? `<div class="ulab">${g}</div>` : '') +
+  Object.entries(UTENTI).filter(([k, u]) => u.g === g).map(([k, u]) => `<button type="button" data-u="${k}"${g ? '' : ' class="full"'}>${esc(u.nome)}</button>`).join('')).join('');
+try { UT = localStorage.getItem('portale_utente') || ''; } catch (e) { }
+if (!UTENTI[UT]) UT = '';
+const paintU = () => document.querySelectorAll('#users button').forEach(b => b.classList.toggle('on', b.dataset.u === UT));
+$('users').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (!b) return; UT = b.dataset.u; paintU(); $('err').textContent = ''; $('pw').focus(); });
+$('eye').addEventListener('click', () => { const i = $('pw'); i.type = i.type === 'password' ? 'text' : 'password'; i.focus(); });
+paintU();
+
+function vede(p, k) { return k === 'admin' || p.utenti.includes(k); }
+function mostraHome(k) {
+  $('login').hidden = true; $('home').classList.add('on');
+  $('who').textContent = UTENTI[k].nome;
+  const html = SEDI.map(s => {
+    const ps = s.pagine.filter(p => vede(p, k));
+    if (!ps.length) return '';
+    return `<div class="sede ${s.id}"><h3>${esc(s.nome)}</h3><div class="grid">` + ps.map(p => {
+      const inner = `<span class="ic">${ICONE[p.ic]}</span><b>${esc(p.n)}</b><span class="d">${esc(p.d)}</span>${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ''}`;
+      return p.url ? `<a class="app" href="${DEMO ? '#' : BASE + p.url}"${DEMO ? ' onclick="return false"' : ''}>${inner}</a>` : `<div class="app off">${inner}</div>`;
+    }).join('') + `</div></div>`;
+  }).join('');
+  $('sedi').innerHTML = html || '<p class="lead">Nessuna pagina disponibile per questo utente.</p>';
+}
+function mostraLogin() { $('home').classList.remove('on'); $('login').hidden = false; paintU(); setTimeout(() => $(UT ? 'pw' : 'users').focus && $(UT ? 'pw' : 'users').focus(), 0); }
+
+$('login-form').addEventListener('submit', async e => {
+  e.preventDefault(); $('err').textContent = '';
+  if (!UT) { $('err').textContent = 'Scegli prima l\'utente'; return; }
+  if (!$('pw').value) { $('err').textContent = 'Inserisci la password'; return; }
+  if (!DEMO) {
+    const { error } = await sb.auth.signInWithPassword({ email: UTENTI[UT].email, password: $('pw').value });
+    if (error) { $('err').textContent = 'Password errata'; return; }
+  }
+  try { localStorage.setItem('portale_utente', UT); } catch (e) { }
+  $('pw').value = ''; mostraHome(UT);
+});
+$('esci').addEventListener('click', async () => { if (sb) await sb.auth.signOut(); $('pw').value = ''; mostraLogin(); });
+
+(async function avvia() {
+  if (!DEMO) {
+    const { data } = await sb.auth.getSession();
+    const em = data.session && String(data.session.user.email).toLowerCase();
+    const k = Object.keys(UTENTI).find(x => UTENTI[x].email === em);
+    if (k) { UT = k; return mostraHome(k); }
+  }
+  mostraLogin();
+})();
+</script>
+</body>
+</html>
