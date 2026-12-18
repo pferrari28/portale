@@ -39,7 +39,7 @@ svg{display:block}
 .top button{cursor:pointer;border:1px solid;border-radius:8px;padding:6px 12px;background:none;}
 .body{max-width:980px;margin:0 auto;padding:10px 24px 70px;}
 .body h2{margin:6px 0 4px;font-size:1.7rem;}
-.body .lead{margin:0 0 22px;}
+
 .sede{margin:0 0 30px;}
 .sede h3{margin:0 0 10px;font-size:.9rem;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px;}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;}
@@ -100,8 +100,7 @@ body.s1{background:#1C2630;color:#17212B;}
 <div id="home" class="view">
   <div class="top"><span class="t">Portale</span><span class="sp"></span><span class="who" id="who"></span><button id="esci" type="button">Esci</button></div>
   <div class="body">
-    <h2>Dove vuoi andare?</h2>
-    <p class="lead">Scegli la pagina da aprire.</p>
+    <h2>Scegli la pagina da aprire</h2>
     <div id="sedi"></div>
   </div>
 </div>
@@ -127,14 +126,16 @@ const SEDI = [
     { n: 'Registro lotti',   d: 'Carico merce, consegne frazionate, registro e archivio lotti.', url: 'registrolotti/', ic: 'reg', utenti: ['stagionatura', 'spedizioni', 'qualita'] },
     { n: 'Dati produttivi',  d: 'Porzionato: lavaggi, lavorazioni, polpa, AS400, scheda consorzio. Parmigiano e Grana Padano.', url: 'dati-produttivi/', ic: 'dati', utenti: [] },
     { n: 'Lavorazioni',      d: 'Grattugiato, scaglie, cubetti, scrostatura, spiattatura: giornaliero e riepilogo.', url: 'lavorazioni/', ic: 'lav', utenti: [] },
+    { n: 'DDT',              d: 'Documenti di trasporto: compilazione, stampa, rubrica destinatari e registro bolle.', url: 'ddt/', ic: 'ddt', utenti: ['spedizioni'] },
   ]},
   { id: 'cer', nome: 'Cerea', pagine: [
+    { n: 'Registro lotti',   d: 'Carico merce, consegne frazionate, registro e archivio lotti di Cerea.', url: 'registrolotti-cerea/', ic: 'reg', utenti: [], tag: 'Base' },
     { n: 'Dati produttivi',  d: 'Porzionato: solo Grana Padano.', url: 'dati-produttivi-cerea/', ic: 'dati', utenti: [], tag: 'Base' },
     { n: 'Lavorazioni',      d: 'Grattugiato e scaglie: solo Padano, Retinato e Gran Bon.', url: 'lavorazioni-cerea/', ic: 'lav', utenti: [], tag: 'Base' },
-    { n: 'Registro lotti',   d: 'Carico merce, consegne frazionate, registro e archivio lotti di Cerea.', url: 'registrolotti-cerea/', ic: 'reg', utenti: [], tag: 'Base' },
   ]},
 ];
 const ICONE = {
+  ddt:  '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h11v10H2zM13 9h5l4 4v3h-9"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg>',
   reg:  '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg>',
   dati: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
   lav:  '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l9-12 9 12z"/><circle cx="12" cy="14" r="1"/><circle cx="8" cy="16" r=".6"/><circle cx="16" cy="16" r=".6"/></svg>',
